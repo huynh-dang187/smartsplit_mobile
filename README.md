@@ -4,7 +4,7 @@ A full-stack mobile application that helps groups quickly split dining and trave
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 - **AI Receipt Scanner (Gemini Vision):** Capture photos or select receipts from the gallery to automatically extract line items, unit prices, VAT, service charges, and discounts, with automatic total discrepancy alerts.
 - **Real-time Pro-rata Calculation:** Tap to assign members to individual items; automatically distributes net taxes and discounts proportionally based on each person's share with penny-accurate rounding.
@@ -13,7 +13,7 @@ A full-stack mobile application that helps groups quickly split dining and trave
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Mobile:** Flutter, Dart, BLoC / Cubit, Dio, Image Picker, VietQR.
 - **Backend:** Node.js, Express.js, TypeScript, Zod, Mongoose, JWT, Multer.
@@ -39,7 +39,7 @@ flowchart LR
 
 ---
 
-## 🚀 Getting Started (Local Setup)
+## Getting Started (Local Setup)
 
 ### 1. Backend (`/backend`)
 ```bash
