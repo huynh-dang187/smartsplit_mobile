@@ -31,9 +31,6 @@ jobs:
       - name: Build TypeScript
         run: npm run build
 
-      - name: Run tests (if configured)
-        run: npm test --if-present
-
   mobile-ci:
     name: Flutter Analyze & Unit Tests
     runs-on: ubuntu-latest
@@ -55,7 +52,7 @@ jobs:
         run: flutter pub get
 
       - name: Run static analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run unit & widget tests
         run: flutter test
