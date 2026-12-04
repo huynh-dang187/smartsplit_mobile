@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import swaggerUi from "swagger-ui-express";
 import { connectDB } from "./config/db.js";
+import { swaggerSpec } from "./config/swagger.js";
 import apiRouter from "./routes/index.js";
 import { errorHandler, AppError } from "./middlewares/error.middleware.js";
 
@@ -17,6 +19,15 @@ app.use(express.urlencoded({ extended: true }));
 
 // Mount toàn bộ RESTful API theo Mục 5 contract.md tại tiền tố /api
 app.use("/api", apiRouter);
+
+// Interactive Swagger / OpenAPI Documentation
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: "SmartSplit API Docs",
+  })
+);
 
 // Root health check endpoint
 app.get("/health", (req, res) => {
@@ -45,7 +56,7 @@ if (process.env.NODE_ENV !== "test") {
   connectDB().then(() => {
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`[Server] SmartSplit Backend running at http://0.0.0.0:${PORT}`);
-      console.log(`[Server] Health check: http://localhost:${PORT}/api/health`);
+      console.log(`[Server] Swagger Docs: http://localhost:${PORT}/api-docs`);
     });
   });
 }
