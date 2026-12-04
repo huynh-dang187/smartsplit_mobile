@@ -8,10 +8,7 @@ import 'package:smartsplit_mobile/src/common/constants/bank_bins.dart';
 class BankSelectorBottomSheet extends StatefulWidget {
   final BankOption? selectedBank;
 
-  const BankSelectorBottomSheet({
-    super.key,
-    this.selectedBank,
-  });
+  const BankSelectorBottomSheet({super.key, this.selectedBank});
 
   /// Hàm tiện ích hiển thị BottomSheet
   static Future<BankOption?> show(BuildContext context, {BankOption? current}) {
@@ -24,7 +21,8 @@ class BankSelectorBottomSheet extends StatefulWidget {
   }
 
   @override
-  State<BankSelectorBottomSheet> createState() => _BankSelectorBottomSheetState();
+  State<BankSelectorBottomSheet> createState() =>
+      _BankSelectorBottomSheetState();
 }
 
 class _BankSelectorBottomSheetState extends State<BankSelectorBottomSheet> {
@@ -51,7 +49,10 @@ class _BankSelectorBottomSheetState extends State<BankSelectorBottomSheet> {
           // Drag handle
           Center(
             child: Container(
-              margin: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
+              margin: const EdgeInsets.only(
+                top: AppSpacing.md,
+                bottom: AppSpacing.sm,
+              ),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
@@ -99,7 +100,11 @@ class _BankSelectorBottomSheetState extends State<BankSelectorBottomSheet> {
               },
               decoration: InputDecoration(
                 hintText: 'Tìm theo tên hoặc mã ngân hàng (VD: VCB, MB)...',
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
@@ -129,56 +134,75 @@ class _BankSelectorBottomSheetState extends State<BankSelectorBottomSheet> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
                     itemCount: filteredBanks.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1, indent: AppSpacing.lg),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1, indent: AppSpacing.lg),
                     itemBuilder: (context, index) {
                       final bank = filteredBanks[index];
                       final isSelected = widget.selectedBank?.bin == bank.bin;
 
-                      return ListTile(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.pop(context, bank);
-                        },
-                        minVerticalPadding: AppSpacing.md,
-                        leading: Container(
-                          width: 52,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withValues(alpha: 0.1)
-                                : AppColors.surfaceVariant,
-                            borderRadius: AppSpacing.roundedSm,
-                            border: Border.all(
-                              color: isSelected ? AppColors.primary : AppColors.border,
+                      return Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            Navigator.pop(context, bank);
+                          },
+                          minVerticalPadding: AppSpacing.md,
+                          leading: Container(
+                            width: 52,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary.withValues(alpha: 0.1)
+                                  : AppColors.surfaceVariant,
+                              borderRadius: AppSpacing.roundedSm,
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.border,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              bank.shortName,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            bank.shortName,
+                          title: Text(
+                            bank.name,
                             style: TextStyle(
-                              color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 14,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
+                              color: AppColors.textPrimary,
                             ),
                           ),
-                        ),
-                        title: Text(
-                          bank.name,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                            color: AppColors.textPrimary,
+                          subtitle: Text(
+                            'Mã BIN: ${bank.bin}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
+                          trailing: isSelected
+                              ? const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppColors.primary,
+                                  size: 22,
+                                )
+                              : null,
                         ),
-                        subtitle: Text(
-                          'Mã BIN: ${bank.bin}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                        ),
-                        trailing: isSelected
-                            ? const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22)
-                            : null,
                       );
                     },
                   ),
