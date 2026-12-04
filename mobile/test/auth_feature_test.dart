@@ -43,12 +43,7 @@ class FakeAuthRepository implements IAuthRepositories {
   }) async {
     if (shouldSucceed) {
       return BaseResult.ok(
-        UserModel(
-          id: 'user_new',
-          name: name,
-          email: email,
-          bankInfo: bankInfo,
-        ),
+        UserModel(id: 'user_new', name: name, email: email, bankInfo: bankInfo),
         message: 'Đăng ký thành công',
       );
     }
@@ -126,37 +121,43 @@ void main() {
       cubit.close();
     });
 
-    test('login thất bại và báo lỗi validateError khi để trống email hoặc mật khẩu', () async {
-      final cubit = AuthCubit(authRepositories: fakeRepo);
-      String? caughtError;
+    test(
+      'login thất bại và báo lỗi validateError khi để trống email hoặc mật khẩu',
+      () async {
+        final cubit = AuthCubit(authRepositories: fakeRepo);
+        String? caughtError;
 
-      // Email trống
-      await cubit.login(onError: (err) => caughtError = err);
-      expect(cubit.state.status, BlocStatus.validateError);
-      expect(caughtError, contains('nhập địa chỉ email'));
+        // Email trống
+        await cubit.login(onError: (err) => caughtError = err);
+        expect(cubit.state.status, BlocStatus.validateError);
+        expect(caughtError, contains('nhập địa chỉ email'));
 
-      // Có email nhưng mật khẩu trống
-      cubit.emailController.text = 'test@gmail.com';
-      await cubit.login(onError: (err) => caughtError = err);
-      expect(cubit.state.status, BlocStatus.validateError);
-      expect(caughtError, contains('nhập mật khẩu'));
+        // Có email nhưng mật khẩu trống
+        cubit.emailController.text = 'test@gmail.com';
+        await cubit.login(onError: (err) => caughtError = err);
+        expect(cubit.state.status, BlocStatus.validateError);
+        expect(caughtError, contains('nhập mật khẩu'));
 
-      cubit.close();
-    });
+        cubit.close();
+      },
+    );
 
-    test('login thành công chuyển sang trạng thái success và gọi onSuccess', () async {
-      final cubit = AuthCubit(authRepositories: fakeRepo);
-      cubit.emailController.text = 'an@gmail.com';
-      cubit.passwordController.text = '123456';
+    test(
+      'login thành công chuyển sang trạng thái success và gọi onSuccess',
+      () async {
+        final cubit = AuthCubit(authRepositories: fakeRepo);
+        cubit.emailController.text = 'an@gmail.com';
+        cubit.passwordController.text = '123456';
 
-      bool isSuccessCalled = false;
-      await cubit.login(onSuccess: () => isSuccessCalled = true);
+        bool isSuccessCalled = false;
+        await cubit.login(onSuccess: () => isSuccessCalled = true);
 
-      expect(cubit.state.status, BlocStatus.success);
-      expect(cubit.state.user?.name, 'Nguyễn Văn A');
-      expect(isSuccessCalled, isTrue);
-      cubit.close();
-    });
+        expect(cubit.state.status, BlocStatus.success);
+        expect(cubit.state.user?.name, 'Nguyễn Văn A');
+        expect(isSuccessCalled, isTrue);
+        cubit.close();
+      },
+    );
 
     test('register kiểm tra độ dài mật khẩu >= 6 ký tự', () async {
       final cubit = AuthCubit(authRepositories: fakeRepo);
@@ -197,76 +198,84 @@ void main() {
   });
 
   group('Auth Feature UI Render & Overflow Protection Tests', () {
-    testWidgets('LoginScreen render đầy đủ các trường và không bị lỗi overflow', (tester) async {
-      tester.view.physicalSize = const Size(1080, 1920);
-      tester.view.devicePixelRatio = 2.0;
+    testWidgets(
+      'LoginScreen render đầy đủ các trường và không bị lỗi overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 2.0;
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: LoginScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('SmartSplit'), findsOneWidget);
-      expect(find.text('Email'), findsOneWidget);
-      expect(find.text('Mật khẩu'), findsOneWidget);
-      expect(find.text('Đăng nhập'), findsOneWidget);
-      expect(find.text('Đăng ký ngay'), findsOneWidget);
-    });
+        expect(find.text('SmartSplit'), findsOneWidget);
+        expect(find.text('Email'), findsOneWidget);
+        expect(find.text('Mật khẩu'), findsOneWidget);
+        expect(find.text('Đăng nhập'), findsOneWidget);
+        expect(find.text('Đăng ký ngay'), findsOneWidget);
+      },
+    );
 
-    testWidgets('RegisterScreen render đầy đủ và mở được BottomSheet ngân hàng', (tester) async {
-      tester.view.physicalSize = const Size(1080, 1920);
-      tester.view.devicePixelRatio = 2.0;
+    testWidgets(
+      'RegisterScreen render đầy đủ và mở được BottomSheet ngân hàng',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: RegisterScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Đăng ký tài khoản'), findsWidgets);
-      expect(find.text('Thông tin cá nhân'), findsOneWidget);
-      expect(find.text('Tài khoản nhận tiền VietQR'), findsOneWidget);
+        expect(find.text('Đăng ký tài khoản'), findsWidgets);
+        expect(find.text('Thông tin cá nhân'), findsOneWidget);
+        expect(find.text('Tài khoản nhận tiền VietQR'), findsOneWidget);
 
-      // Bấm vào ô chọn ngân hàng để mở BottomSheet
-      await tester.tap(find.text('Chọn ngân hàng Napas...'));
-      await tester.pumpAndSettle();
+        // Cuộn tới ô chọn ngân hàng trước khi bấm để tránh bị khuất trên CI
+        final bankFieldFinder = find.text('Chọn ngân hàng Napas...');
+        await tester.ensureVisible(bankFieldFinder);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Chọn ngân hàng nhận tiền'), findsOneWidget);
-      expect(find.text('VCB'), findsOneWidget);
+        // Bấm vào ô chọn ngân hàng để mở BottomSheet
+        await tester.tap(bankFieldFinder);
+        await tester.pumpAndSettle();
 
-      // Chọn Vietcombank
-      await tester.tap(find.text('VCB'));
-      await tester.pumpAndSettle();
+        expect(find.text('Chọn ngân hàng nhận tiền'), findsOneWidget);
+        expect(find.text('VCB'), findsOneWidget);
 
-      // Kiểm tra ngân hàng đã được chọn trên form
-      expect(find.textContaining('VCB'), findsOneWidget);
-    });
+        // Chọn Vietcombank
+        await tester.tap(find.text('VCB'));
+        await tester.pumpAndSettle();
 
-    testWidgets('ProfileBankScreen render hồ sơ người dùng và nút lưu thông tin', (tester) async {
-      tester.view.physicalSize = const Size(1080, 1920);
-      tester.view.devicePixelRatio = 2.0;
+        // Kiểm tra ngân hàng đã được chọn trên form
+        expect(find.textContaining('VCB'), findsOneWidget);
+      },
+    );
 
-      const testUser = UserModel(
-        id: 'u_profile',
-        name: 'Hoàng Nam',
-        email: 'nam@gmail.com',
-      );
+    testWidgets(
+      'ProfileBankScreen render hồ sơ người dùng và nút lưu thông tin',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 2.0;
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: ProfileBankScreen(user: testUser),
-        ),
-      );
-      await tester.pumpAndSettle();
+        const testUser = UserModel(
+          id: 'u_profile',
+          name: 'Hoàng Nam',
+          email: 'nam@gmail.com',
+        );
 
-      expect(find.text('Hồ sơ & Tài khoản VietQR'), findsOneWidget);
-      expect(find.text('Hoàng Nam'), findsWidgets);
-      expect(find.text('nam@gmail.com'), findsOneWidget);
-      expect(find.text('Lưu thông tin ngân hàng'), findsOneWidget);
-      expect(find.text('Đăng xuất'), findsOneWidget);
-    });
+        await tester.pumpWidget(
+          const MaterialApp(home: ProfileBankScreen(user: testUser)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hồ sơ & Tài khoản VietQR'), findsOneWidget);
+        expect(find.text('Hoàng Nam'), findsWidgets);
+        expect(find.text('nam@gmail.com'), findsOneWidget);
+        expect(find.text('Lưu thông tin ngân hàng'), findsOneWidget);
+        expect(find.text('Đăng xuất'), findsOneWidget);
+      },
+    );
   });
 }
