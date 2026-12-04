@@ -1,5 +1,6 @@
-# SmartSplit — AI-Powered Group Expense & Receipt Splitter
 
+# SmartSplit — AI-Powered Group Expense & Receipt Splitter
+![SmartSplit CI](https://github.com/huynh-dang187/smartsplit_mobile/actions/workflows/ci.yml/badge.svg)
 A full-stack mobile application that helps groups quickly split dining and travel bills using **Gemini Vision AI**, distribute taxes and surcharges proportionally (**Pro-rata**), optimize debt settlements, and integrate **VietQR** payments.
 
 ---
